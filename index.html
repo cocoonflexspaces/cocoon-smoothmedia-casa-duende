@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROS — Casa Duende / Smooth Media · August 13, 2026</title>
+<style>
+  :root {
+    --cream:       #F5F2E8;
+    --cream-deep:  #ECE7D6;
+    --cream-warm:  #EFE9D7;
+    --terracotta:  #F54029;
+    --teal:        #275453;
+    --ink:         #1A1A1A;
+    --ink-soft:    #4A4A4A;
+    --rule:        rgba(26,26,26,0.12);
+    --pending-bg:  #FFF7ED;
+    --pending-border: #F59E0B;
+    --alert-bg:    #FEF2F2;
+    --alert-border: #EF4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--ink);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .topbar-wordmark {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: white;
+  }
+  .topbar-sep {
+    color: rgba(255,255,255,0.3);
+    font-weight: 300;
+    font-size: 16px;
+  }
+  .topbar-title {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.02em;
+  }
+  .topbar-meta {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--terracotta);
+    color: white;
+    padding: 52px 40px 44px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.12;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 17px;
+    opacity: 0.82;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .hero-address {
+    font-size: 13px;
+    opacity: 0.6;
+    font-weight: 400;
+    margin-bottom: 32px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+  }
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .hero-meta-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+  .hero-meta-value {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px 40px 80px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 52px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--terracotta);
+  }
+  .section-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ── CONTACTS GRID ── */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .contact-card {
+    background: white;
+    border-radius: 10px;
+    padding: 18px 20px;
+    border: 1px solid var(--rule);
+  }
+  .contact-role {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 6px;
+  }
+  .contact-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .contact-detail {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .contact-detail a {
+    color: var(--terracotta);
+    text-decoration: none;
+  }
+
+  /* ── INFO GRID ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .info-card {
+    background: white;
+    border-radius: 8px;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+  }
+  .info-card-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .info-card-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .info-card-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* ── COMM BANNER ── */
+  .comm-banner {
+    background: var(--teal);
+    color: white;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+  .comm-banner strong {
+    font-weight: 700;
+  }
+
+  /* ── DAY BLOCK ── */
+  .day-block {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .day-header {
+    background: var(--ink);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .day-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .day-hours {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 400;
+  }
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .schedule-table tr {
+    border-bottom: 1px solid var(--rule);
+  }
+  .schedule-table tr:last-child {
+    border-bottom: none;
+  }
+  .schedule-table tr:hover {
+    background: var(--cream);
+  }
+  .schedule-table td {
+    padding: 10px 20px;
+    vertical-align: top;
+    font-size: 13px;
+  }
+  .schedule-table td.time {
+    width: 90px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .schedule-table td.item {
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .schedule-table tr.highlight td.time {
+    color: var(--terracotta);
+    font-weight: 700;
+  }
+  .schedule-table tr.cm-row td.time {
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .schedule-table tr.cm-row td.item {
+    color: var(--teal);
+    font-weight: 500;
+  }
+  .schedule-table tr.pending-row td {
+    background: var(--pending-bg);
+  }
+  .pending-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--pending-border);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+  }
+  .note-inline {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 3px;
+  }
+  .sub-items {
+    margin-top: 4px;
+    padding-left: 12px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    list-style: none;
+  }
+  .sub-items li::before {
+    content: "· ";
+    color: var(--terracotta);
+  }
+
+  /* ── TAG ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--pending-bg);
+    color: #92400E;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tag.red { background: #FEF2F2; color: #C62828; }
+  .tag.green { background: #F0FDF4; color: #166534; }
+  .tag.teal { background: #F0F9F9; color: var(--teal); }
+
+  /* ── NOTES GRID ── */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .notes-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .notes-card h4 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .notes-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .notes-card ul li {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.45;
+    padding-left: 14px;
+    position: relative;
+  }
+  .notes-card ul li::before {
+    content: "•";
+    color: var(--terracotta);
+    position: absolute;
+    left: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .notes-card ul li.flag::before {
+    content: "⚠";
+    font-size: 12px;
+    color: #C62828;
+    line-height: 1.45;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.45);
+    padding: 22px 40px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer strong { color: white; }
+  .footer a {
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+  }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 10px 20px; }
+    .hero { padding: 36px 20px 32px; }
+    .hero-title { font-size: 26px; }
+    .main { padding: 28px 20px 60px; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .footer { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
+  }
+
+  @media print {
+    .topbar { position: static; }
+    .day-block, .notes-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── TOP BAR ─── -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-wordmark">Cocoon</span>
+    <span class="topbar-sep">×</span>
+    <span class="topbar-title">Casa Duende — Run of Show</span>
+  </div>
+  <span class="topbar-meta">Smooth Media · Aug 13, 2026</span>
+</div>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-eyebrow">Run of Show · Casa Managers &amp; Property Owner</div>
+  <div class="hero-title">Smooth Media<br>Cocktail Party</div>
+  <div class="hero-sub">Casa Duende</div>
+  <div class="hero-address">Zendesk Ticket #58168</div>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Date</span>
+      <span class="hero-meta-value">Wednesday, Aug 13, 2026</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Booking Window</span>
+      <span class="hero-meta-value">5:00 PM – Midnight</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Guest Count</span>
+      <span class="hero-meta-value">~150 guests</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Event Type</span>
+      <span class="hero-meta-value">Corporate Cocktail Party</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Client</span>
+      <span class="hero-meta-value">Jenny Rothenberg / Smooth Media</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Lead Casa Manager</span>
+      <span class="hero-meta-value">Leroi Richardson</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- CONTACTS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-eyebrow">Contacts</span>
+      <span class="section-title">Key Contacts</span>
+    </div>
+    <div class="contact-grid">
+
+      <div class="contact-card">
+        <div class="contact-role">Lead Casa Manager — On Site</div>
+        <div class="contact-name">Leroi Richardson</div>
+        <div class="contact-detail">
+          <a href="tel:+13473208230">+1 (347) 320-8230</a><br>
+          <a href="mailto:leroi.richardson@gmail.com">leroi.richardson@gmail.com</a><br>
+          <span style="color:var(--ink-soft);font-size:12px">9 hrs booked · 4 PM – 1 AM</span>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-role">Client Contact — Primary</div>
+        <div class="contact-name">Jenny Rothenberg</div>
+        <div class="contact-detail">
+          <a href="mailto:jenny@smoothmedia.co">jenny@smoothmedia.co</a><br>
+          <span style="color:var(--ink-soft);font-size:12px">Cell: TBD — confirm with Eduard</span><br>
+          Smooth Media
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-role">Client Contact — Secondary / CC</div>
+        <div class="contact-name">Sarah</div>
+        <div class="contact-detail">
+          <a href="mailto:sarah@smoothmedia.co">sarah@smoothmedia.co</a><br>
+          <span style="color:var(--ink-soft);font-size:12px">Cell: TBD — confirm with Eduard</span><br>
+          Smooth Media
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-role">Pre &amp; Post Cleaning</div>
+        <div class="contact-name">Dee</div>
+        <div class="contact-detail">
+          Pre-clean: 2:00 PM Aug 13<br>
+          Post-clean: 7:00 AM Aug 14 (Fri)
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-role">Cocoon — Venue Ops</div>
+        <div class="contact-name">Eduard Monteagudo</div>
+        <div class="contact-detail">
+          <a href="tel:+19172147307">+1 (917) 214-7307</a><br>
+          <a href="mailto:eduard@cocoonflexspaces.com">eduard@cocoonflexspaces.com</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="comm-banner">
+      <strong>Day-of Communication:</strong> Eduard to send Leroi a welcome email + group text today with Jenny &amp; Sarah's numbers. Leroi coordinates on-site; Eduard available by phone for all escalations.
+    </div>
+  </div>
+
+  <!-- DAY-OF TIMELINE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-eyebrow">Timeline</span>
+      <span class="section-title">Wednesday, August 13 — Day-of Schedule</span>
+    </div>
+    <div class="day-block">
+      <div class="day-header">
+        <span class="day-label">Wednesday, August 13, 2026</span>
+        <span class="day-hours">Client Window: 5:00 PM – Midnight · CM: 4:00 PM – 1:00 AM</span>
+      </div>
+      <table class="schedule-table">
+
+        <tr class="highlight">
+          <td class="time">2:00 PM</td>
+          <td class="item">
+            Dee arrives — Pre-reservation cleanup
+            <div class="note-inline">Space prep &amp; cleaning before client access. All personal/Cocoon objects must be cleared before Dee's arrival.</div>
+          </td>
+        </tr>
+
+        <tr class="pending-row">
+          <td class="time">~2–4 PM</td>
+          <td class="item">
+            <div class="pending-badge">⚡ Heads Up</div>
+            FreshDirect grocery delivery arriving earlier in the day
+            <div class="note-inline">Client confirmed a grocery delivery order before the event — coordinate access window with Dee / confirm delivery details with Jenny.</div>
+          </td>
+        </tr>
+
+        <tr class="cm-row">
+          <td class="time">4:00 PM</td>
+          <td class="item">
+            Casa Managers arrive — Pre-reservation safety protocols
+            <ul class="sub-items">
+              <li>Full property walkthrough</li>
+              <li>Canopy up (required by client)</li>
+              <li>Front two bedrooms unlocked for client back-of-house use</li>
+              <li>Confirm oven &amp; grill operational</li>
+              <li>Two 3'×6' folding tables set and positioned</li>
+              <li>Confirm space is clear and ready for client arrival</li>
+            </ul>
+          </td>
+        </tr>
+
+        <tr class="highlight">
+          <td class="time">5:00 PM</td>
+          <td class="item">
+            Client Check-In <span class="tag green">✓ COI Received</span>
+            <div class="note-inline">Jenny Rothenberg / Smooth Media team arrives. COI and Welcome Kit are on file — proceed with normal check-in. Review house rules with client on arrival.</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="time">5–9 PM</td>
+          <td class="item">
+            Event underway — Bluetooth music
+            <ul class="sub-items">
+              <li>Cocktail party in progress · ~150 guests</li>
+              <li>Pizza delivery expected during this window — coordinate access with client</li>
+              <li>Programming: Mentalist + Charity auction + additional TBD</li>
+              <li>Monitor for cigarette/weed smell — address immediately</li>
+            </ul>
+          </td>
+        </tr>
+
+        <tr class="highlight">
+          <td class="time">9:00 PM</td>
+          <td class="item">
+            DJ set begins <span class="tag">⚠ Monitor Closely</span>
+            <div class="note-inline">DJ brings own mixer and equipment. EQ stack was sent — DJ confirmed "no questions," which is unusual. Watch their setup closely. Do not allow them to override venue EQ or overload the system.</div>
+          </td>
+        </tr>
+
+        <tr class="highlight">
+          <td class="time">12:00 AM</td>
+          <td class="item">
+            Hard Check-Out <span class="tag red">Hard Out</span>
+            <div class="note-inline">Guests off property. $1,500 security hold is active — overtime will be charged. Begin post-reservation walkthrough immediately.</div>
+          </td>
+        </tr>
+
+        <tr class="cm-row">
+          <td class="time">12–1 AM</td>
+          <td class="item">Post-reservation safety protocols — space inspection &amp; lockdown</td>
+        </tr>
+
+        <tr class="cm-row">
+          <td class="time">1:00 AM</td>
+          <td class="item">Casa Managers depart — space locked and secured</td>
+        </tr>
+
+        <tr class="highlight">
+          <td class="time">Fri 7 AM</td>
+          <td class="item">
+            Dee arrives — Post-reservation deep clean
+            <div class="note-inline">All client belongings must be gone by midnight. Space must be fully vacated before Dee's Friday morning clean.</div>
+          </td>
+        </tr>
+
+      </table>
+    </div>
+  </div>
+
+  <!-- EVENT OVERVIEW -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-eyebrow">Overview</span>
+      <span class="section-title">Event Details</span>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-label">Event Type</div>
+        <div class="info-card-value">Cocktail Party</div>
+        <div class="info-card-sub">Corporate / Media Company</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Guest Count</div>
+        <div class="info-card-value">~150 guests</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Food</div>
+        <div class="info-card-value">Pizza delivery + Grocery delivery</div>
+        <div class="info-card-sub">No catering. FreshDirect grocery order arriving earlier in day. Pizza during event. Oven &amp; grill available.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Music / Entertainment</div>
+        <div class="info-card-value">Bluetooth → DJ at 9 PM</div>
+        <div class="info-card-sub">DJ brings own mixer. EQ stack sent &amp; confirmed. Monitor closely.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Programming</div>
+        <div class="info-card-value">Mentalist + Charity Auction</div>
+        <div class="info-card-sub">Additional programming TBD</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Bedroom Access</div>
+        <div class="info-card-value">2 front bedrooms unlocked</div>
+        <div class="info-card-sub">Back-of-house use only. No guest sleeping.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Canopy</div>
+        <div class="info-card-value">Must be up ✓</div>
+        <div class="info-card-sub">Set during 4 PM pre-reservation walkthrough</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Tables</div>
+        <div class="info-card-value">Two 3'×6' folding tables</div>
+        <div class="info-card-sub">Provided by Cocoon — confirm placement with client on arrival</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Rate</div>
+        <div class="info-card-value">$40.00 + $5.00</div>
+        <div class="info-card-sub">Security hold: $1,500 active</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP CHECKLIST + RULES -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-eyebrow">Operations</span>
+      <span class="section-title">Setup Checklist &amp; House Rules</span>
+    </div>
+    <div class="notes-grid">
+      <div class="notes-card">
+        <h4>Setup Checklist (by 5 PM)</h4>
+        <ul>
+          <li>Canopy up on outdoor/rooftop area</li>
+          <li>Two 3'×6' folding tables set and ready</li>
+          <li>Oven confirmed working — accessible for pizza use</li>
+          <li>Grill available and ready</li>
+          <li>Front two bedrooms unlocked for client back-of-house access</li>
+          <li>All personal/Cocoon objects cleared before Dee's 2 PM arrival</li>
+          <li>Confirm FreshDirect delivery was received and stowed properly</li>
+        </ul>
+      </div>
+      <div class="notes-card">
+        <h4>House Rules &amp; Flags</h4>
+        <ul>
+          <li class="flag"><strong>No cigarette or weed smell.</strong> Monitor continuously — address immediately if detected.</li>
+          <li class="flag"><strong>DJ at 9 PM — watch closely.</strong> DJ confirmed "no questions" after receiving EQ stack. Do not allow venue EQ to be overridden or system to be overloaded.</li>
+          <li class="flag"><strong>Hard checkout at midnight.</strong> No overtime. $1,500 security hold is live.</li>
+          <li>COI and Welcome Kit confirmed on file — standard check-in.</li>
+          <li>Grocery access: deliveries allowed during rental. FreshDirect expected earlier in day.</li>
+          <li>Front bedrooms available for client BOH — no guest sleeping.</li>
+          <li>Post-clean by Dee at 7 AM Friday — space must be fully vacated by midnight.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  <span>Cocoon Flex Spaces · Internal document — Casa Managers &amp; Property Owner · <strong>August 12, 2026</strong></span>
+  <span><strong>Eduard Monteagudo</strong> · <a href="tel:+19172147307">917.214.7307</a> · <a href="mailto:eduard@cocoonflexspaces.com">eduard@cocoonflexspaces.com</a></span>
+</div>
+
+</body>
+</html>
